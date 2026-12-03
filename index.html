@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whisky Collection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, collector's ledger — precise numbers, quiet luxury
+   IDEA: an auction-house catalogue for a private cellar
+   PICTURE: a shelf of drawn bottles, one silhouette per lot, tinted by family
+   COLOUR and TYPE: white / sherry red dominant, oak brown support, amber accent; DM Serif Display + Inter / Noto Sans TC
+   LAYOUT: value summary up top, family bars, then filterable lot cards */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#170d0a);--panel:light-dark(#f6f1ec,#24150f);--ink:light-dark(#1c1210,#f3e9e2);--mute:light-dark(#6d5d55,#b9a69b);
+--line:light-dark(#e6dcd4,#3a2720);--red:light-dark(#7a1f1c,#e0726a);--amber:#d9962a;
+--mac:#8a2a22;--jp:#2d3f74;--sc:#2f5d46;--cog:#9a6a1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+:lang(zh) body,html[lang=zh] body{font-family:"Noto Sans TC",Inter,sans-serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"DM Serif Display","Noto Sans TC",serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+.hero{background:var(--red);color:#fff}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.lang{display:flex;border:1px solid #ffffff66;border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;color:#fff;font:600 15px Inter,sans-serif;padding:10px 18px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:var(--red)}
+.sub{opacity:.88;max-width:60ch;margin:10px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:26px}
+.kpi{background:#00000026;border-radius:14px;padding:16px 18px;overflow:hidden}
+.kpi b{display:block;font:400 clamp(24px,3vw,34px)/1.1 "DM Serif Display",serif;overflow-wrap:anywhere;margin-bottom:4px}
+.kpi b .nw{white-space:nowrap}
+.kpi span{font-size:14px;opacity:.85}
+.shelf{display:block;width:100%;height:120px;margin-top:22px}
+.fam{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}
+.bar{height:14px;background:var(--panel);border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;border-radius:7px}
+.row .v{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+input[type=search],select{font:16px Inter,"Noto Sans TC",sans-serif;padding:10px 14px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=search]{flex:1 1 220px}
+.chip{font:500 15px Inter,"Noto Sans TC",sans-serif;padding:9px 14px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.card{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.card svg{width:58px;height:120px;justify-self:center}
+.ph{padding:0;border:1px solid var(--line);background:#fff;border-radius:10px;overflow:hidden;cursor:zoom-in;width:110px;height:170px;align-self:start}
+.ph img{width:100%;height:100%;object-fit:contain;display:block}
+.lb{position:fixed;inset:0;background:#000d;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10;cursor:zoom-out}
+.lb[hidden]{display:none}.lb img{max-width:100%;max-height:92vh;border-radius:10px}
+.card h3{margin:0;font-size:16px;line-height:1.3}
+.card .zh2{color:var(--mute);font-size:14px}
+.meta{font-size:14px;color:var(--mute);margin:6px 0}
+.val{border-top:1px solid var(--line);padding-top:8px;margin-top:8px;font-variant-numeric:tabular-nums}
+.val b{display:block;font-size:16px}.val span{display:block;font-size:13px;color:var(--mute)}.val span:empty{display:none}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:6px;background:var(--panel);margin:2px 4px 0 0}
+.tag.l{background:#d9962a33}.tag.f{background:#7a1f1c22;color:var(--red)}
+.note{font-size:13px;color:var(--mute);margin-top:6px}
+.card a{font-size:14px;color:var(--red)}
+.mini{font:500 14px Inter,"Noto Sans TC",sans-serif;padding:8px 12px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;margin:8px 6px 0 0}
+.mini.warn{border-color:var(--red);color:var(--red)}
+.tag.a{background:#2f5d4633}
+.ov{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow:auto;z-index:9}
+.ov[hidden]{display:none}
+.frm{background:var(--bg);color:var(--ink);border-radius:16px;padding:22px;width:min(560px,100%);display:grid;gap:12px}
+.frm label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.frm input,.frm select,.frm textarea{font:16px Inter,"Noto Sans TC",sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.err{color:var(--red);font-size:14px;min-height:1em}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+.notes{background:var(--panel)}
+.notes ul{padding-left:1.2em;max-width:75ch}.notes li{margin:6px 0}
+.cp{font:600 15px Inter,sans-serif;padding:10px 16px;min-height:44px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer}
+small.s{display:block;color:var(--mute);font-size:13px;margin-top:10px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto}.row .bar{grid-column:1/-1;order:3}.shelf{height:90px}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .6s ease}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <div class="top"><h1 data-t="title">Whisky Collection</h1>
+    <div class="lang" role="group" aria-label="Language"><button id="bEn" aria-pressed="true">EN</button><button id="bZh" aria-pressed="false">中文</button></div></div>
+  <div class="kpis" id="kpis"></div>
+  <svg class="shelf" id="shelf" aria-hidden="true"></svg>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <h2 data-t="byfam">Value by family</h2>
+  <div class="fam" id="fam"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 data-t="lots">Bottles</h2>
+  <div class="tools">
+    <input type="search" id="q" aria-label="Search" placeholder="Search…">
+    <select id="sort" aria-label="Sort">
+      <option value="v" data-t="sv">Highest value first</option>
+      <option value="n" data-t="sn">Name A–Z</option>
+      <option value="g" data-t="sg">By family</option>
+    </select>
+  </div>
+  <div class="tools" id="chips"></div>
+  <div class="tools"><button class="cp" id="addBtn" hidden data-t="add">+ Add a bottle</button><span class="note" id="dbmsg"></span></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<div class="ov" id="ov" hidden><form class="frm" id="frm" novalidate>
+  <h2 id="fh" style="margin:0">Add a bottle</h2>
+  <label><span data-t="fen">Name (English)</span><input id="fEn" required maxlength="160"></label>
+  <label><span data-t="fzh">Name (中文, optional)</span><input id="fZh" maxlength="160"></label>
+  <div class="two"><label><span data-t="ffam">Family</span><select id="fG"></select></label>
+  <label><span data-t="fq">Quantity</span><input id="fQ" type="number" min="1" max="999" value="1" inputmode="numeric"></label></div>
+  <label><span data-t="fd">Details (age, ABV, size, edition)</span><input id="fD" maxlength="200"></label>
+  <div class="two"><label><span data-t="flo">Value low, HK$ each (optional)</span><input id="fLo" type="number" min="0" inputmode="numeric"></label>
+  <label><span data-t="fhi">Value high, HK$ each (optional)</span><input id="fHi" type="number" min="0" inputmode="numeric"></label></div>
+  <label><span data-t="fn">Note (where it is, where it came from…)</span><textarea id="fN" rows="2" maxlength="400"></textarea></label>
+  <div class="err" id="fErr"></div>
+  <div class="acts"><button type="button" class="mini" id="fCancel" data-t="cancel">Cancel</button><button type="submit" class="cp" id="fSave" data-t="save">Save bottle</button></div>
+</form></div>
+
+<div class="lb" id="lb" hidden><img id="lbi" alt=""></div>
+<section class="band notes"><div class="wrap">
+  <h2 data-t="nh">How the values were set, and what to check</h2>
+  <ul id="notes"></ul>
+  <button class="cp" id="copy" data-t="copy">Copy list as spreadsheet text</button>
+  <small class="s" id="copied"></small>
+</div></section>
+
+<script>
+{
+const R=10.5; // £1 ≈ HK$10.5, Dec 2026
+const G={mac:{en:'The Macallan',zh:'麥卡倫',c:'var(--mac)'},jp:{en:'Japanese whisky',zh:'日本威士忌',c:'var(--jp)'},sc:{en:'Other whisky',zh:'其他威士忌',c:'var(--sc)'},cog:{en:'Cognac & port',zh:'干邑及砵酒',c:'var(--cog)'}};
+// [family, English, 中文, details, qty, low HK$, high HK$ (per bottle), confidence h/m/l, note EN, note 中, shape]
+const D=[
+['mac','Macallan Litha','麥卡倫 Litha','40% · 70cl · 2023 · first-fill sherry',1,1300,1800,'h','','','s'],
+['mac','Macallan Rare Cask, 2022 Release','麥卡倫 Rare Cask 2022','43% · 70cl',1,2000,2800,'m','','','s'],
+['mac','Macallan 1851 Inspiration','麥卡倫 1851 Inspiration','41.3% · 70cl · discontinued',1,800,1300,'m','','','s'],
+['mac','"The Rare Cask" 30 Year Old, from the Macallan Distillery','「The Rare Cask」麥卡倫酒廠 30年','53.6% · cask 18 · filled 1988, bottled 2018 · bottle 558/633 · independent bottling',1,3000,10000,'l','Little-known independent bottler; get it authenticated before relying on this value.','獨立裝瓶商資料少，估值前宜先鑑定真偽。','d'],
+['mac','1989 Macallan 30 Year Old, Oloroso cask 6984','1989 麥卡倫 30年 Oloroso 桶 6984','42.8% · 255 bottles · independent bottling',1,3000,10000,'l','Not an official Macallan release; bottler unnamed. Authenticate before sale or insurance.','非麥卡倫官方裝瓶，裝瓶商不詳；出售或投保前宜先鑑定。','d'],
+['mac','Macallan Fine Oak 10','麥卡倫 Fine Oak 10年','40% · 70cl · discontinued',1,700,1000,'m','','','s'],
+['mac','Macallan Fine Oak 15','麥卡倫 Fine Oak 15年','43% · 70cl · discontinued',1,1200,1700,'m','','','s'],
+['mac','Macallan Fine Oak 17','麥卡倫 Fine Oak 17年','43% · 70cl · discontinued',1,1500,2100,'m','','','s'],
+['mac','Macallan Fine Oak 18','麥卡倫 Fine Oak 18年','43% · 70cl · discontinued',2,1900,2600,'m','Seen in two photos; counted twice. Change to 1 if it is the same box.','兩張相都見到，暫計 2 支；如屬同一盒請改為 1。','s'],
+['mac','Macallan Fine Oak 21, wooden box','麥卡倫 Fine Oak 21年 木盒','43% · 70cl',1,5000,7000,'h','','','s'],
+['mac','Macallan Fine Oak 30, wooden box','麥卡倫 Fine Oak 30年 木盒','43% · 75cl',1,17000,24000,'h','','','s'],
+['mac','Macallan 12 Sherry Oak (current)','麥卡倫 12年 雪莉桶（現行版）','40% · 70cl',1,600,850,'h','','','s'],
+['mac','Macallan 12 Sherry Oak (older box)','麥卡倫 12年 雪莉桶（舊版）','40% · 70cl · pre-2018',1,700,1100,'m','','','s'],
+['mac','Macallan 12 Sherry Oak, 4.5 litre','麥卡倫 12年 雪莉桶 4.5公升','40% · 4.5L',1,6000,10000,'l','Large formats sell rarely; values vary widely.','大瓶裝成交少，價格差距大。','s'],
+['mac','Macallan 15 Triple Cask','麥卡倫 15年 三桶','43% · 70cl',1,950,1300,'h','','','s'],
+['mac','Macallan 18 Triple Cask, 2018','麥卡倫 18年 三桶 2018','43% · 70cl',1,1800,2300,'m','','','s'],
+['mac','Macallan 18 Sherry Oak, 2018 Release','麥卡倫 18年 雪莉桶 2018','43% · 70cl',2,2400,3100,'h','','','s'],
+['mac','Macallan 18 Sherry Oak, 2021 Release','麥卡倫 18年 雪莉桶 2021','43% · 70cl',2,2100,2700,'h','','','s'],
+['mac','Macallan 18 Sherry Oak, distilled 1997','麥卡倫 18年 雪莉桶 1997','43% · 70cl · bottle shown without box',1,2900,4000,'m','A missing box lowers the value by roughly 10–20%.','沒有原盒一般減值約一至兩成。','s'],
+['mac','Macallan 18 Sherry Oak, distilled 1994','麥卡倫 18年 雪莉桶 1994','43% · 70cl',2,3500,5500,'m','','','s'],
+['mac','Macallan 25 Sherry Oak (older wooden box)','麥卡倫 25年 雪莉桶（舊木盒）','43% · 70cl · pre-2018',1,13000,19000,'m','','','s'],
+['mac','Macallan 25 Sherry Oak, 2022 Release','麥卡倫 25年 雪莉桶 2022','43% · 70cl',1,10500,13000,'h','','','s'],
+['mac','Macallan 25 Sherry Oak, 2023 Release','麥卡倫 25年 雪莉桶 2023','43% · 70cl',1,10500,13000,'h','Seen in two photos; counted once.','兩張相都見到，暫計 1 支。','s'],
+['mac','Macallan 30 Double Cask, 2021 Release','麥卡倫 30年 雙桶 2021','43% · 70cl',1,19000,24000,'h','','','s'],
+['mac','Macallan 30 Sherry Oak, 2023 Release','麥卡倫 30年 雪莉桶 2023','43% · 70cl',1,23000,29000,'h','','','s'],
+['mac','Macallan Exceptional Single Cask 2018/ASP-21156/07','麥卡倫 Exceptional Single Cask 2018/ASP-21156/07','64.8% · 2005 · 1 of 518',1,9000,14000,'m','','','s'],
+['mac','Macallan Exceptional Single Cask 2018/ESB-6513/05','麥卡倫 Exceptional Single Cask 2018/ESB-6513/05','59.6% · 2005 · 1 of 483',1,9000,14000,'m','','','s'],
+['mac','Macallan Exceptional Single Cask 2018/ESB-9064/03','麥卡倫 Exceptional Single Cask 2018/ESB-9064/03','61.6% · 2003 · 1 of 613',1,15000,22000,'h','','','s'],
+['mac','Macallan Edition No.1','麥卡倫 Edition No.1','48% · 70cl',1,3500,6000,'m','Edition prices fell sharply in 2025–26.','Edition 系列 2025–26 年價格明顯回落。','s'],
+['mac','Macallan Edition No.2','麥卡倫 Edition No.2','48.2% · 70cl',1,2000,3000,'m','','','s'],
+['mac','Macallan Edition No.3','麥卡倫 Edition No.3','48.3% · 70cl',1,1200,1800,'m','','','s'],
+['mac','Macallan Edition No.4','麥卡倫 Edition No.4','48.4% · 70cl',1,1000,1500,'m','','','s'],
+['mac','Macallan Edition No.5','麥卡倫 Edition No.5','48.5% · 70cl',1,1000,1400,'m','','','s'],
+['mac','Macallan Edition No.6','麥卡倫 Edition No.6','48.6% · 70cl',1,900,1300,'m','','','s'],
+['mac','Macallan Classic Cut, 2020','麥卡倫 Classic Cut 2020','55% · 70cl',1,1150,1600,'m','','','s'],
+['mac','Macallan Classic Cut, 2021','麥卡倫 Classic Cut 2021','51% · 70cl',1,950,1400,'m','','','s'],
+['mac','Macallan Classic Cut, 2022','麥卡倫 Classic Cut 2022','52.5% · 70cl',1,900,1300,'m','','','s'],
+['mac','Macallan Classic Cut, 2023','麥卡倫 Classic Cut 2023','50.3% · 70cl',1,850,1200,'m','','','s'],
+['mac','Macallan Concept No.1 (2018)','麥卡倫 Concept No.1 (2018)','40% · 70cl',1,2000,2500,'m','The full set of three sells for slightly more.','三支一套出售略高。','s'],
+['mac','Macallan Concept No.2 (2019)','麥卡倫 Concept No.2 (2019)','40% · 70cl',1,1800,2300,'m','','','s'],
+['mac','Macallan Concept No.3, David Carson (2020)','麥卡倫 Concept No.3 David Carson (2020)','40.8% · 70cl',1,1600,2200,'m','','','s'],
+['mac','Macallan Harmony Collection: Rich Cacao','麥卡倫 Harmony：Rich Cacao','44% · 70cl',1,950,1500,'m','','','s'],
+['mac','Macallan Harmony Collection: Fine Cacao','麥卡倫 Harmony：Fine Cacao','40% · 70cl · travel exclusive',1,900,1300,'m','','','s'],
+['mac','Macallan Harmony Collection: Intense Arabica','麥卡倫 Harmony：Intense Arabica','44% · 70cl',1,900,1300,'m','','','s'],
+['mac','Macallan Harmony Collection: Smooth Arabica','麥卡倫 Harmony：Smooth Arabica','40% · 70cl · travel exclusive',1,750,1100,'m','','','s'],
+['mac','Macallan Harmony Collection: Amber Meadow','麥卡倫 Harmony：Amber Meadow','44.7% · 70cl',1,950,1400,'m','','','s'],
+['mac','Macallan Harmony Collection: Green Meadow','麥卡倫 Harmony：Green Meadow','40.3% · 70cl · travel exclusive',1,950,1400,'m','','','s'],
+['mac','Macallan Harmony Collection: Vibrant Oak','麥卡倫 Harmony：Vibrant Oak','44.2% · 70cl',1,1000,1500,'m','','','s'],
+['mac','Macallan Harmony Collection: Guardian Oak','麥卡倫 Harmony：Guardian Oak','44.2% · 70cl',1,1000,1500,'m','','','s'],
+['mac','Macallan James Bond 60th Anniversary, Decades I–VI','麥卡倫 James Bond 60週年 Decades I–VI','43.7% · 6 × 70cl · full set in the Globe-Trotter suitcase (1 of 300)',1,90000,140000,'m','Value is for the six bottles together with the Globe-Trotter suitcase, which only 300 were made of. Without the suitcase the set is about HK$45–65k. Keep the suitcase and its number with the set.','估值為六支連 Globe-Trotter 行李箱（全球只有300個）。沒有行李箱的全套約 HK$45–65k。請將行李箱及編號與酒一併保存。','t'],
+['mac','Macallan Diamonds Are Forever 55th Anniversary','麥卡倫 Diamonds Are Forever 55週年','45.5% · 70cl · distilled 2007, 18 years',1,5500,7000,'m','2026 release, still sealed in its bag; little resale history yet.','2026 年新品，仍未拆袋；轉售紀錄尚少。','t'],
+['mac','Macallan Sir Peter Blake: An Estate, A Community and A Distillery','麥卡倫 Sir Peter Blake 限量版','47.7% · 70cl · 2021',1,6500,8500,'m','','','s'],
+['mac','Macallan Distil Your World: Paris','麥卡倫 Distil Your World：巴黎','47.2% · 70cl · 2026',1,28000,38000,'l','New 2026 release (about US$4,750 retail). It has almost no auction history yet.','2026 年新品（零售約 4,750 美元），暫時幾乎沒有拍賣紀錄。','s'],
+['mac','Macallan Archival Series Folio 7','麥卡倫 Archival Series Folio 7','43% · 70cl',1,6000,7500,'h','','','s'],
+['mac','Macallan Home Collection: River Spey','麥卡倫 Home Collection：River Spey','70cl · gift pack',1,1500,2500,'l','','','s'],
+
+['jp','Hanyu Ichiro\'s Malt Card: Ace of Spades, 1985','羽生 Ichiro\'s Malt 撲克牌 黑桃A 1985','55% · 70cl · cask 9308 · /300',1,180000,250000,'m','The most valuable bottle in the cellar. Card Series fakes exist, so have Bonhams or Sotheby\'s Hong Kong verify it and insure it separately.','整個酒窖最珍貴的一支。撲克牌系列有贗品，建議交邦瀚斯或蘇富比香港鑑定，並獨立投保。','d'],
+['jp','Karuizawa 1981, cask 6056','輕井澤 1981 桶號 6056','60.3% · 70cl · bottled 2013 for Speciality Drinks',1,40000,60000,'m','','','d'],
+['jp','Karuizawa 12 Year Old Pure Malt (Mercian era)','輕井澤 12年 Pure Malt（最高酒齡31年）','40% · 70cl',1,4000,5500,'m','Only the box was photographed; check the bottle is inside.','只拍到盒，請確認盒內有酒。','s'],
+['jp','Hibiki 30 Year Old','響 30年','43% · 70cl',2,25000,37000,'m','','','d'],
+['jp','Hibiki 30 Year Old, limited design box','響 30年 限定版盒','43% · 70cl',1,26000,38000,'m','','','d'],
+['jp','Hibiki 21 Year Old, Mount Fuji limited edition','響 21年 富士山限定版','43% · 70cl',1,5000,7500,'m','','','d'],
+['jp','Hibiki 21 Year Old, Suntory 100th Anniversary','響 21年 三得利100週年','43% · 70cl · wooden box',1,7000,10000,'m','','','d'],
+['jp','Hibiki 21 Year Old (older box)','響 21年（舊盒）','43% · 70cl',1,4000,5500,'m','','','d'],
+['jp','Hibiki 17 Year Old','響 17年','43% · 70cl',3,3500,4800,'m','Please confirm the Hibiki 17 count. I count 7 across the photos.','請核對響 17年數量，相中共數到 7 支。','d'],
+['jp','Hibiki 17 Year Old, gold box (older label)','響 17年 金盒（舊標）','43% · 70cl',1,4000,5500,'m','','','d'],
+['jp','Hibiki 17 Year Old, black box (older)','響 17年 黑盒（舊）','43% · 70cl',1,4000,5500,'m','','','d'],
+['jp','Hibiki 17 Year Old, crane limited design','響 17年 仙鶴限定版','43% · 70cl',1,4500,6500,'m','','','d'],
+['jp','Hibiki 17 Year Old, loose bottle','響 17年（無盒）','43% · 70cl',1,3200,4300,'l','May belong to one of the boxes above. Remove it if so.','可能屬上面其中一個盒，如是請刪除。','d'],
+['jp','Hibiki 12 Year Old','響 12年','43% · 70cl · discontinued',1,1500,2200,'m','','','d'],
+['jp','Hibiki 12 Year Old, limited design box','響 12年 限定版盒','43% · 70cl',1,1800,2500,'m','','','d'],
+['jp','Hibiki (no age statement, older gold box)','響（無年份 舊金盒）','43% · 70cl',1,1200,2000,'l','','','d'],
+['jp','Hibiki Blender\'s Choice','響 Blender\'s Choice','43% · 70cl',1,1100,1500,'m','','','d'],
+['jp','Hibiki Blossom Harmony 2022','響 Blossom Harmony 2022','43% · 70cl',1,1500,2200,'m','','','d'],
+['jp','Hibiki Japanese Harmony Master\'s Select, limited gift pack','響 Japanese Harmony Master\'s Select 限定禮盒','43% · 70cl',1,1000,1500,'m','','','d'],
+['jp','Hibiki Japanese Harmony Master\'s Select','響 Japanese Harmony Master\'s Select','43% · 70cl',1,800,1200,'m','','','d'],
+['jp','Hibiki Japanese Harmony, limited edition design','響 Japanese Harmony 限定版設計','43% · 70cl / 75cl',2,700,1000,'m','','','d'],
+['jp','Hibiki Mellow Harmony','響 Mellow Harmony','70cl',1,800,1200,'l','','','d'],
+['jp','Yamazaki 18 Mizunara, Suntory 100th Anniversary','山崎 18年 水楢桶 100週年','48% · 70cl',1,8500,12000,'h','','','s'],
+['jp','Yamazaki 18 Limited Edition','山崎 18年 限定版','43% · 70cl',2,6000,8500,'m','','','s'],
+['jp','Yamazaki 18 Year Old','山崎 18年','43% · 70cl',2,4500,5800,'m','One of the two is only partly visible; please confirm.','其中一支只拍到部分，請核對。','s'],
+['jp','Yamazaki 12 Year Old','山崎 12年','43% · 70cl',4,900,1200,'h','','','s'],
+['jp','Yamazaki 10 Year Old (white box)','山崎 10年（白盒）','40% · 70cl · discontinued',1,1200,1800,'m','','','s'],
+['jp','Yamazaki Limited Edition 2017','山崎 Limited Edition 2017','43% · 70cl',1,1500,2200,'m','','','s'],
+['jp','Yamazaki Single Malt (older distillery box)','山崎（舊版酒廠盒）','43% · 70cl',1,700,1100,'l','','','s'],
+['jp','Hakushu 18 Peated Malt, Suntory 100th Anniversary','白州 18年 泥煤 100週年','48% · 70cl',1,8000,11000,'m','','','s'],
+['jp','Hakushu 18 Year Old','白州 18年','43% · 70cl',1,4500,6000,'m','','','s'],
+['jp','Yoichi 20 Year Old','余市 20年','52% · 70cl · discontinued',2,6000,9000,'m','','','s'],
+['jp','Yoichi 15 Year Old','余市 15年','45% · 70cl · discontinued',1,3000,4500,'m','','','s'],
+['jp','Yoichi 12 Year Old','余市 12年','45% · 70cl · discontinued',1,2500,3500,'m','','','s'],
+['jp','Yoichi 10 Year Old','余市 10年','45% · 70cl',1,1000,1400,'m','','','s'],
+['jp','Yoichi Single Malt (no age statement)','余市 單一麥芽（無年份）','45% · 70cl',1,450,700,'h','','','s'],
+['jp','Yoichi Distillery Limited: Peaty & Salty / Sherry & Sweet / Woody & Vanillic','余市 酒廠限定：泥煤/雪莉/木香 三款','500ml each',3,900,1400,'m','','','s'],
+['jp','Miyagikyo 15 Year Old','宮城峽 15年','45% · 70cl · discontinued',1,2500,3800,'m','','','s'],
+['jp','Miyagikyo 12 Year Old','宮城峽 12年','45% · 70cl · discontinued',1,2000,3000,'m','','','s'],
+['jp','Miyagikyo 10 Year Old','宮城峽 10年','45% · 70cl',1,900,1300,'m','','','s'],
+['jp','Miyagikyo Single Malt (no age statement)','宮城峽 單一麥芽（無年份）','45% · 70cl',1,450,650,'h','','','s'],
+['jp','Taketsuru 25 Year Old Pure Malt','竹鶴 25年 Pure Malt','43% · 70cl · discontinued',1,6000,11000,'m','','','s'],
+['jp','Taketsuru 17 Year Old Pure Malt','竹鶴 17年 Pure Malt','43% · 70cl · discontinued',1,1500,2500,'m','','','s'],
+['jp','Taketsuru Pure Malt (older gold box)','竹鶴 Pure Malt（舊金盒）','70cl',1,800,1500,'l','','','s'],
+['jp','Taketsuru Pure Malt (no age statement)','竹鶴 Pure Malt（無年份）','43% · 70cl',1,450,700,'h','','','s'],
+['jp','Suntory Old, zodiac (Eto) bottles','三得利 Old 生肖瓶','Box 4 · 12 bottles',12,300,600,'l','Valued from the photo on the carton only; contents not checked.','只按紙箱上的相片估值，未開箱核對。','s'],
+
+['sc','Royal Salute 38 Stone of Destiny','皇家禮炮 38年 命運之石','40% · 70cl',1,4500,6500,'m','','','d'],
+['sc','Royal Salute 32 Union of the Crowns','皇家禮炮 32年 Union of the Crowns','40% · 70cl · sealed',1,4000,5500,'m','','','d'],
+['sc','Tomatin 36 Year Old','湯瑪丁 36年','46% · 70cl',1,8000,12000,'l','','','s'],
+['sc','Glenfiddich Gran Cortes XXII, 22 Year Old','格蘭菲迪 Gran Cortes 22年','44.3% · 3 × 70cl · sealed case',3,2500,3500,'m','','','s'],
+['sc','Highland Park 25 Year Old','高原騎士 25年','48.1% · 70cl',1,3500,5000,'m','Seen in two photos; counted once.','兩張相都見到，暫計 1 支。','s'],
+['sc','Longmorn 23 Year Old','朗摩 23年','48% · 70cl',1,2000,3000,'m','','','s'],
+['sc','Glenmorangie Signet','格蘭傑 Signet','46% · 70cl',1,1300,1800,'h','','','s'],
+['sc','Balblair 17 Year Old (travel exclusive)','巴布萊爾 17年（免稅限定）','46% · 70cl',1,900,1300,'m','','','s'],
+['sc','Johnnie Walker Blue Label, 1.75 litre','尊尼獲加 藍牌 1.75公升','40% · 1.75L',1,2500,3500,'h','','','s'],
+['sc','Midleton Very Rare 27 Year Old Single Cask (Harrods)','米爾頓 Very Rare 27年 單桶（Harrods）','51.3% · 70cl · Irish',1,8000,15000,'l','Single-cask Harrods exclusive with little resale history.','Harrods 獨家單桶，轉售紀錄少。','s'],
+['sc','Penderyn Terrantez Cask Finish (Harrods single cask)','潘迪恩 Terrantez 桶（Harrods 單桶）','57.4% · 70cl · Welsh · bottle 27/64',1,1500,3000,'l','','','s'],
+
+['cog','Richard Hennessy','李察軒尼詩','40% · 70cl · crystal decanter',1,30000,40000,'m','','','c'],
+['cog','Hennessy 250 Collector Blend','軒尼詩 250週年紀念','1L · 2015',1,4000,6000,'m','','','c'],
+['cog','Martell Cordon Bleu','馬爹利 藍帶','40% · 70cl',11,1100,1400,'h','Quantity as you annotated.','數量按你的標註。','c'],
+['cog','Club de Rémy Martin (older box)','人頭馬 CLUB（舊盒）','70cl',6,1000,2000,'l','Quantity as you annotated.','數量按你的標註。','c'],
+['cog','ABK6 Extra Single Estate Cognac','ABK6 Extra 單一莊園干邑','70cl',1,1500,2500,'l','','','c'],
+['cog','Taylor\'s 1971 Very Old Single Harvest Port','Taylor\'s 1971 單一年份陳年砵酒','20% · 75cl · sealed',1,2500,3500,'m','','','s'],
+['sc','Sha Tin Clubhouse 35th Anniversary 35 Year Old','沙田會所 35週年紀念 35年','Blended Scotch · 43% · 70cl · bottle 058/250 · HKJC private bottling',1,8000,20000,'l','Private club bottling with almost no auction record. Rough estimate.','會所私人裝瓶，幾乎沒有拍賣紀錄，只屬粗略估計。','d'],
+['cog','Bisquit VSOP Cognac (older bottling)','百事吉 VSOP 干邑（舊裝）','70cl · original box',1,600,1500,'l','','','c'],
+['cog','Baron Gaston Legrand Bas-Armagnac 1972','Baron Gaston Legrand 1972 雅文邑','Large decanter · presentation box',1,3000,8000,'l','Vintage Armagnac, rough estimate.','年份雅文邑，只屬粗略估計。','c'],
+['cog','Rémy Martin Louis XIII (1970s–80s bottling)','人頭馬 路易十三（七、八十年代裝）','Très Vieille · 40% · 70cl · octagonal box',1,12000,20000,'m','Older bottling, worth checking with an auction house.','舊裝，建議交拍賣行鑑定。','c'],
+['cog','Rémy Martin Louis XIII (2010 bottling)','人頭馬 路易十三（2010年裝）','40% · 70cl · H.K.D.N.P. · red box',1,10000,15000,'h','','','c'],
+['cog','Rémy Martin Louis XIII (red leather box)','人頭馬 路易十三（紅皮盒）','40% · 70cl · box damaged',1,9000,13000,'m','Damaged box lowers the price a little.','盒有損壞，價錢略低。','c']
+];
+const IMG={"Macallan Litha": "img1/b000.jpg", "Macallan Rare Cask, 2022 Release": "img1/b001.jpg", "Macallan 1851 Inspiration": "img1/b002.jpg", "\"The Rare Cask\" 30 Year Old, from the Macallan Distillery": "img1/b003.jpg", "1989 Macallan 30 Year Old, Oloroso cask 6984": "img1/b004.jpg", "Macallan Fine Oak 18": "img1/b005.jpg", "Macallan Fine Oak 10": "img1/b006.jpg", "Macallan 12 Sherry Oak (current)": "img1/b007.jpg", "Macallan 12 Sherry Oak (older box)": "img1/b008.jpg", "Macallan Fine Oak 15": "img1/b009.jpg", "Macallan 15 Triple Cask": "img1/b010.jpg", "Macallan 18 Triple Cask, 2018": "img1/b011.jpg", "Macallan 18 Sherry Oak, 2018 Release": "img1/b012.jpg", "Macallan 18 Sherry Oak, 2021 Release": "img1/b013.jpg", "Macallan 18 Sherry Oak, distilled 1997": "img1/b014.jpg", "Macallan Fine Oak 17": "img1/b015.jpg", "Macallan 18 Sherry Oak, distilled 1994": "img1/b016.jpg", "Macallan Harmony Collection: Vibrant Oak": "img1/b017.jpg", "Macallan Harmony Collection: Guardian Oak": "img1/b018.jpg", "Macallan Harmony Collection: Amber Meadow": "img1/b019.jpg", "Macallan Harmony Collection: Green Meadow": "img1/b020.jpg", "Macallan Harmony Collection: Fine Cacao": "img1/b021.jpg", "Macallan Harmony Collection: Rich Cacao": "img1/b022.jpg", "Macallan Harmony Collection: Smooth Arabica": "img1/b023.jpg", "Macallan Harmony Collection: Intense Arabica": "img1/b024.jpg", "Macallan Classic Cut, 2021": "img1/b025.jpg", "Macallan Classic Cut, 2020": "img1/b026.jpg", "Macallan Classic Cut, 2022": "img1/b027.jpg", "Macallan Classic Cut, 2023": "img1/b028.jpg", "Macallan Edition No.1": "img1/b029.jpg", "Macallan Edition No.2": "img1/b030.jpg", "Macallan Edition No.3": "img1/b031.jpg", "Macallan Edition No.4": "img1/b032.jpg", "Macallan Edition No.5": "img1/b033.jpg", "Macallan Edition No.6": "img1/b034.jpg", "Macallan Concept No.3, David Carson (2020)": "img1/b035.jpg", "Macallan Concept No.1 (2018)": "img1/b036.jpg", "Macallan Concept No.2 (2019)": "img1/b037.jpg", "Macallan James Bond 60th Anniversary, Decades I–VI": "img1/b038.jpg", "Macallan Diamonds Are Forever 55th Anniversary": "img1/b039.jpg", "Macallan Exceptional Single Cask 2018/ASP-21156/07": "img1/b040.jpg", "Macallan Exceptional Single Cask 2018/ESB-6513/05": "img1/b041.jpg", "Macallan Exceptional Single Cask 2018/ESB-9064/03": "img1/b042.jpg", "Macallan Fine Oak 21, wooden box": "img1/b043.jpg", "Macallan 25 Sherry Oak (older wooden box)": "img1/b044.jpg", "Macallan 30 Double Cask, 2021 Release": "img1/b045.jpg", "Macallan 25 Sherry Oak, 2022 Release": "img1/b046.jpg", "Macallan 25 Sherry Oak, 2023 Release": "img1/b047.jpg", "Macallan Fine Oak 30, wooden box": "img1/b048.jpg", "Macallan 30 Sherry Oak, 2023 Release": "img1/b049.jpg", "Macallan Home Collection: River Spey": "img1/b050.jpg", "Macallan 12 Sherry Oak, 4.5 litre": "img1/b051.jpg", "Hibiki Japanese Harmony, limited edition design": "img1/b052.jpg", "Hibiki Blender's Choice": "img1/b053.jpg", "Hibiki Japanese Harmony Master's Select": "img1/b054.jpg", "Hibiki (no age statement, older gold box)": "img1/b055.jpg", "Hibiki Mellow Harmony": "img1/b056.jpg", "Hibiki Blossom Harmony 2022": "img1/b057.jpg", "Hibiki Japanese Harmony Master's Select, limited gift pack": "img1/b058.jpg", "Yamazaki Limited Edition 2017": "img1/b059.jpg", "Yamazaki Single Malt (older distillery box)": "img1/b060.jpg", "Yamazaki 10 Year Old (white box)": "img1/b061.jpg", "Yamazaki 18 Year Old": "img1/b062.jpg", "Yamazaki 12 Year Old": "img1/b063.jpg", "Yamazaki 18 Mizunara, Suntory 100th Anniversary": "img1/b064.jpg", "Hibiki 30 Year Old": "img1/b065.jpg", "Hibiki 21 Year Old, Mount Fuji limited edition": "img1/b066.jpg", "Hibiki 30 Year Old, limited design box": "img1/b067.jpg", "Hibiki 21 Year Old, Suntory 100th Anniversary": "img1/b068.jpg", "Hibiki 21 Year Old (older box)": "img1/b069.jpg", "Hibiki 17 Year Old, crane limited design": "img1/b070.jpg", "Hibiki 17 Year Old, black box (older)": "img1/b071.jpg", "Hibiki 12 Year Old": "img1/b072.jpg", "Hibiki 17 Year Old, loose bottle": "img1/b073.jpg", "Hibiki 12 Year Old, limited design box": "img1/b074.jpg", "Hibiki 17 Year Old, gold box (older label)": "img1/b075.jpg", "Hibiki 17 Year Old": "img1/b076.jpg", "Hakushu 18 Year Old": "img1/b077.jpg", "Hakushu 18 Peated Malt, Suntory 100th Anniversary": "img1/b078.jpg", "Yamazaki 18 Limited Edition": "img1/b079.jpg", "Yoichi Single Malt (no age statement)": "img1/b080.jpg", "Yoichi 12 Year Old": "img1/b081.jpg", "Yoichi 15 Year Old": "img1/b082.jpg", "Yoichi 10 Year Old": "img1/b083.jpg", "Yoichi 20 Year Old": "img1/b084.jpg", "Yoichi Distillery Limited: Peaty & Salty / Sherry & Sweet / Woody & Vanillic": "img1/b085.jpg", "Miyagikyo 15 Year Old": "img1/b086.jpg", "Miyagikyo Single Malt (no age statement)": "img1/b087.jpg", "Miyagikyo 10 Year Old": "img1/b088.jpg", "Miyagikyo 12 Year Old": "img1/b089.jpg", "Taketsuru Pure Malt (older gold box)": "img1/b090.jpg", "Taketsuru Pure Malt (no age statement)": "img1/b091.jpg", "Taketsuru 17 Year Old Pure Malt": "img1/b092.jpg", "Taketsuru 25 Year Old Pure Malt": "img1/b093.jpg", "Hanyu Ichiro's Malt Card: Ace of Spades, 1985": "img1/b094.jpg", "Karuizawa 12 Year Old Pure Malt (Mercian era)": "img1/b095.jpg", "Karuizawa 1981, cask 6056": "img1/b096.jpg", "Suntory Old, zodiac (Eto) bottles": "img1/b097.jpg", "Martell Cordon Bleu": "img1/b098.jpg", "Club de Rémy Martin (older box)": "img1/b099.jpg", "Glenmorangie Signet": "img2/b100.jpg", "Royal Salute 32 Union of the Crowns": "img2/b101.jpg", "Royal Salute 38 Stone of Destiny": "img2/b102.jpg", "Glenfiddich Gran Cortes XXII, 22 Year Old": "img2/b103.jpg", "Richard Hennessy": "img2/b104.jpg", "Taylor's 1971 Very Old Single Harvest Port": "img2/b105.jpg", "Penderyn Terrantez Cask Finish (Harrods single cask)": "img2/b106.jpg", "Balblair 17 Year Old (travel exclusive)": "img2/b107.jpg", "Highland Park 25 Year Old": "img2/b108.jpg", "Longmorn 23 Year Old": "img2/b109.jpg", "Midleton Very Rare 27 Year Old Single Cask (Harrods)": "img2/b110.jpg", "Tomatin 36 Year Old": "img2/b111.jpg", "Hennessy 250 Collector Blend": "img2/b112.jpg", "ABK6 Extra Single Estate Cognac": "img2/b113.jpg", "Johnnie Walker Blue Label, 1.75 litre": "img2/b114.jpg", "Macallan Sir Peter Blake: An Estate, A Community and A Distillery": "img2/b115.jpg", "Macallan Archival Series Folio 7": "img2/b116.jpg", "Macallan Distil Your World: Paris": "img2/b117.jpg", "Sha Tin Clubhouse 35th Anniversary 35 Year Old": "img2/b118.jpg", "Bisquit VSOP Cognac (older bottling)": "img2/b119.jpg", "Baron Gaston Legrand Bas-Armagnac 1972": "img2/b120.jpg", "Rémy Martin Louis XIII (1970s–80s bottling)": "img2/b121.jpg", "Rémy Martin Louis XIII (2010 bottling)": "img2/b122.jpg", "Rémy Martin Louis XIII (red leather box)": "img2/b123.jpg"};
+const T={en:{title:'Whisky Collection',byfam:'Value by family',lots:'Bottles',sv:'Highest value first',sn:'Name A–Z',sg:'By family',nh:'How the values were set, and what to check',copy:'Copy list as spreadsheet text',all:'All',search:'Search bottles…',bottles:'bottles',lines:'different bottles',mid:'Estimated value (mid-point)',rng:'Range',top:'Single most valuable',each:'each',total:'total',look:'Look up',conf:{h:'Good price data',m:'Some price data',l:'Rough estimate',u:'Added by family'},none:'No bottles match.',add:'+ Add a bottle',fen:'Name (English)',fzh:'Name (中文, optional)',ffam:'Family',fq:'Quantity',fd:'Details (age, ABV, size, edition)',flo:'Value low, HK$ each (optional)',fhi:'Value high, HK$ each (optional)',fn:'Note (where it is, where it came from…)',cancel:'Cancel',save:'Save bottle',addT:'Add a bottle',editT:'Edit bottle',edit:'Edit',del:'Delete',sure:'Tap again to delete',added:'Added online',unval:'Not yet valued',needName:'Please enter a name.',badVal:'High value should be at least the low value.',saving:'Saving…',ro:'You can view this list but not change it. Ask Calvin for edit access.',nodb:'Sign in to Claude to add bottles.',slow:'Added bottles can\'t be reached yet. Showing the photographed list.',err:'Added bottles could not be loaded.',full:'The list is full. Delete some added bottles first.',copied:'Copied. Paste into Excel or Google Sheets.',fail:'Copy was blocked by the browser.',
+notes:['Values are what each bottle might fetch at auction today (hammer price, before fees), from 2025–26 results at Whisky.Auction, Scotch Whisky Auctions, Sotheby\'s and Bonhams Hong Kong, plus retail prices for new releases. Pounds are converted at about HK$10.5.','The Macallan resale market fell about 10% in 2025 and has not fully recovered. Ranges are deliberately cautious.','"Rough estimate" items have little or no auction history. Treat them as a starting point only.','Before selling or insuring: the Hanyu Ace of Spades, Karuizawa 1981, Hibiki 30s and the two independent Macallan 30s should be checked by an auction house. The Ace of Spades alone is a large share of the total.','To check: Fine Oak 18 (1 or 2?), Hibiki 17 (7?), Yamazaki 18 (2?), the Karuizawa 12 box, and the Suntory Old carton.','Original boxes, full fill levels and intact seals matter. A damaged box or a low fill can take 10–30% off.']},
+zh:{title:'威士忌珍藏',byfam:'各類別價值',lots:'酒款',sv:'價值由高至低',sn:'名稱排序',sg:'按類別',nh:'估值方法及待核對事項',copy:'複製清單（可貼上試算表）',all:'全部',search:'搜尋酒款…',bottles:'支',lines:'款',mid:'估計總值（中位數）',rng:'範圍',top:'最高價值單支',each:'每支',total:'合共',look:'網上查看',conf:{h:'價格資料充足',m:'有部分價格資料',l:'粗略估計',u:'家人新增'},none:'沒有符合的酒款。',add:'+ 新增酒款',fen:'名稱（英文）',fzh:'名稱（中文，可留空）',ffam:'類別',fq:'數量',fd:'資料（年份、酒精度、容量、版本）',flo:'估值下限，每支港幣（可留空）',fhi:'估值上限，每支港幣（可留空）',fn:'備註（存放位置、來源等）',cancel:'取消',save:'儲存',addT:'新增酒款',editT:'修改酒款',edit:'修改',del:'刪除',sure:'再按一次確認刪除',added:'網上新增',unval:'尚未估值',needName:'請輸入名稱。',badVal:'上限不應低於下限。',saving:'儲存中…',ro:'你只可查看，不能修改。如需修改請向 Calvin 申請權限。',nodb:'請登入 Claude 以新增酒款。',slow:'暫時未能讀取網上新增的酒款，現顯示相片清單。',err:'未能載入網上新增的酒款。',full:'清單已滿，請先刪除部分新增酒款。',copied:'已複製，可貼到 Excel 或 Google 試算表。',fail:'瀏覽器不允許複製。',
+notes:['估值為每支酒現時在拍賣中可能成交的價格（落槌價，未計佣金），參考 2025–26 年 Whisky.Auction、Scotch Whisky Auctions、蘇富比及邦瀚斯香港的成交，新品則參考零售價。英鎊按約 HK$10.5 折算。','麥卡倫二手市場 2025 年下跌約一成，至今未完全回升，所以估值範圍偏保守。','「粗略估計」的酒款拍賣紀錄很少或沒有，只可作初步參考。','出售或投保前，羽生黑桃A、輕井澤 1981、響 30年及兩支獨立裝瓶麥卡倫 30年，宜先交拍賣行鑑定。單是黑桃A已佔總值很大部分。','待核對：Fine Oak 18（1 或 2 支？）、響 17年（7 支？）、山崎 18年（2 支？）、輕井澤 12年的盒，以及三得利 Old 紙箱。','原盒、酒位及封口都影響價值；盒損或酒位偏低可減值一至三成。']}};
+let L='en';try{L=localStorage.getItem('cellar-lang')||'en'}catch(e){}
+let fam='all';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hk=n=>'HK$'+Math.round(n).toLocaleString('en-US');
+const k=n=>n>=1e6?'HK$'+(n/1e6).toFixed(2)+'M':'HK$'+Math.round(n/1000).toLocaleString('en-US')+'k';
+const base=D.map((r,i)=>({i,g:r[0],en:r[1],zh:r[2],d:r[3],q:r[4],lo:r[5],hi:r[6],c:r[7],ne:r[8],nz:r[9],sh:r[10],mid:(r[5]+r[6])/2}));
+let added=[],items=base,dbCol=null,editId=null,delId=null,ro=false;
+const num=v=>{v=Number(v);return isFinite(v)&&v>=0?Math.round(v):0};
+const str=(v,n)=>typeof v=='string'?v.slice(0,n):'';
+function fromDoc(id,o){o=o||{};const g=G[o.g]?o.g:'sc',lo=num(o.lo),hi=Math.max(lo,num(o.hi)),en=str(o.en,160)||'(unnamed)';
+ return {i:'a'+id,id,added:true,g,en,zh:str(o.zh,160)||en,d:str(o.d,200),q:Math.max(1,Math.min(999,num(o.q)||1)),lo,hi,c:'u',ne:str(o.note,400),nz:str(o.note,400),sh:g=='cog'?'c':g=='jp'?'d':'s',mid:(lo+hi)/2,at:num(o.at)}}
+function rebuild(){items=[...base,...added.sort((a,b)=>a.at-b.at)]}
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+function bottle(sh,col){
+ const p={s:'M20 4h12v20c0 6 12 10 12 22v68a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V46c0-12 12-16 12-22z',
+ d:'M21 4h10v14c0 4 18 8 18 26v66a8 8 0 0 1-8 8H11a8 8 0 0 1-8-8V44c0-18 18-22 18-26z',
+ t:'M8 6h36a3 3 0 0 1 3 3v104a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z',
+ c:'M20 4h12v16c0 4 20 14 20 40 0 30-10 56-26 56S0 90 0 60c0-26 20-36 20-40z'}[sh];
+ return `<svg viewBox="-2 0 56 120" aria-hidden="true"><path d="${p}" fill="${col}"/><path d="${p}" fill="url(#gl)" opacity=".5"/><rect x="${sh=='t'?12:13}" y="62" width="${sh=='t'?28:26}" height="26" rx="2" fill="#fff" opacity=".85"/><rect x="18" y="0" width="16" height="8" rx="2" fill="#2a1a14"/></svg>`}
+function tr(){const t=T[L];document.documentElement.lang=L=='zh'?'zh-Hant':'en';document.title=t.title;
+ document.querySelectorAll('[data-t]').forEach(e=>{if(t[e.dataset.t])e.textContent=t[e.dataset.t]});
+ $('#q').placeholder=t.search;$('#bEn').setAttribute('aria-pressed',L=='en');$('#bZh').setAttribute('aria-pressed',L=='zh');
+ $('#notes').innerHTML=t.notes.map(n=>`<li>${esc(n)}</li>`).join('');}
+function kpis(){const t=T[L],n=sum(items,x=>x.q),lo=sum(items,x=>x.lo*x.q),hi=sum(items,x=>x.hi*x.q),m=(lo+hi)/2,top=[...items].sort((a,b)=>b.hi-a.hi)[0];
+ $('#kpis').innerHTML=`<div class="kpi"><b>${k(m)}</b><span>${t.mid}</span></div><div class="kpi"><b><span class="nw">${k(lo)}</span> – <span class="nw">${k(hi)}</span></b><span>${t.rng}</span></div><div class="kpi"><b>${n}</b><span>${t.bottles} · ${items.length} ${t.lines}</span></div>`;}
+function famRows(){const tot=sum(items,x=>x.mid*x.q),mx=Math.max(...Object.keys(G).map(g=>sum(items.filter(x=>x.g==g),x=>x.mid*x.q)));
+ $('#fam').innerHTML=Object.keys(G).map(g=>{const a=items.filter(x=>x.g==g),v=sum(a,x=>x.mid*x.q),n=sum(a,x=>x.q);return `<div class="row"><span>${esc(G[g][L])} · ${n} ${T[L].bottles}</span><div class="bar"><i style="width:${(v/mx*100).toFixed(1)}%;background:${G[g].c}"></i></div><span class="v">${k(v)} · ${Math.round(v/tot*100)}%</span></div>`}).join('');}
+function chips(){const t=T[L];$('#chips').innerHTML=[['all',t.all],...Object.keys(G).map(g=>[g,G[g][L]])].map(([g,l])=>`<button class="chip" data-g="${g}" aria-pressed="${fam==g}">${esc(l)}</button>`).join('');}
+function grid(){const t=T[L],q=$('#q').value.trim().toLowerCase(),s=$('#sort').value;
+ let a=items.filter(x=>(fam=='all'||x.g==fam)&&(!q||(x.en+' '+x.zh+' '+x.d).toLowerCase().includes(q)));
+ a.sort(s=='v'?(x,y)=>y.mid*y.q-x.mid*x.q:s=='n'?(x,y)=>(L=='zh'?x.zh.localeCompare(y.zh,'zh-Hant'):x.en.localeCompare(y.en)):(x,y)=>x.g.localeCompare(y.g)||y.mid-x.mid);
+ $('#grid').innerHTML=a.length?a.map(x=>{const nm=L=='zh'?x.zh:x.en,alt=L=='zh'?x.en:x.zh,note=L=='zh'?x.nz:x.ne;
+  const im=!x.added&&IMG[x.en];return `<article class="card">${im?`<button class="ph" data-img="${im}" aria-label="${esc(nm)}"><img src="${im}" alt="" loading="lazy"></button>`:bottle(x.sh,G[x.g].c)}<div><h3>${x.q>1?x.q+' × ':''}${esc(nm)}</h3><div class="zh2">${esc(alt)}</div><div class="meta">${esc(x.d)}</div>
+  <span class="tag">${esc(G[x.g][L])}</span>${x.added?`<span class="tag a">${t.added}</span>`:`<span class="tag ${x.c=='l'?'l':''}">${t.conf[x.c]}</span>`}${note?`<div class="note">${esc(note)}</div>`:''}
+  <div class="val"><b>${x.hi?hk(x.lo)+'–'+hk(x.hi):t.unval}</b><span>${x.q>1?t.each+' · '+t.total+' '+k(x.mid*x.q):''}</span></div>
+  <a href="https://www.google.com/search?q=${encodeURIComponent(x.en)}">${t.look} ↗</a>${x.added&&!ro?`<div><button class="mini" data-edit="${esc(x.id)}">${t.edit}</button><button class="mini ${delId==x.id?'warn':''}" data-del="${esc(x.id)}">${delId==x.id?t.sure:t.del}</button></div>`:''}</div></article>`}).join(''):`<div class="empty">${t.none}</div>`;}
+function shelf(){const s=$('#shelf'),W=s.clientWidth||800,H=s.clientHeight||120,n=Math.max(12,Math.floor(W/30)),top=[...items].sort((a,b)=>b.mid-a.mid);
+ let out='<defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>';
+ for(let i=0;i<n;i++){const x=top[i%top.length],h=H*(.55+.4*((i*37)%10)/10),w=W/n;out+=`<g transform="translate(${i*w+w*.15},${H-h}) scale(${w*.7/52},${h/120})">${bottle(x.sh,G[x.g].c).replace(/<\/?svg[^>]*>/g,'')}</g>`}
+ out+=`<rect x="0" y="${H-3}" width="${W}" height="3" fill="#ffffff55"/>`;s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=out;}
+function all(){tr();kpis();famRows();chips();grid();$('#fG').innerHTML=Object.keys(G).map(g=>`<option value="${g}">${esc(G[g][L])}</option>`).join('');}
+function openF(x){editId=x?x.id:null;$('#fh').textContent=T[L][x?'editT':'addT'];$('#fEn').value=x?x.en:'';$('#fZh').value=x&&x.zh!==x.en?x.zh:'';$('#fG').value=x?x.g:'mac';$('#fQ').value=x?x.q:1;$('#fD').value=x?x.d:'';$('#fLo').value=x&&x.hi?x.lo:'';$('#fHi').value=x&&x.hi?x.hi:'';$('#fN').value=x?x.ne:'';$('#fErr').textContent='';$('#ov').hidden=false;$('#fEn').focus()}
+function closeF(){$('#ov').hidden=true;editId=null}
+function bad(e){const c=e&&e.code;if(c=='invalid_argument'){ro=true;$('#addBtn').hidden=true;return T[L].ro}if(c=='quota_exceeded')return T[L].full;return T[L].err}
+$('#addBtn').onclick=()=>openF(null);$('#fCancel').onclick=closeF;
+$('#ov').addEventListener('click',e=>{if(e.target.id=='ov')closeF()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('#ov').hidden)closeF();$('#lb').hidden=true}});
+$('#lb').onclick=()=>{$('#lb').hidden=true};
+$('#frm').addEventListener('submit',async e=>{e.preventDefault();const t=T[L],en=$('#fEn').value.trim(),lo=num($('#fLo').value),hi=num($('#fHi').value);
+ if(!en){$('#fErr').textContent=t.needName;return}if(hi&&lo>hi){$('#fErr').textContent=t.badVal;return}
+ const data={g:$('#fG').value,en,zh:$('#fZh').value.trim(),d:$('#fD').value.trim(),q:Math.max(1,num($('#fQ').value)||1),lo:hi?lo:0,hi:hi||lo,note:$('#fN').value.trim(),at:editId?(added.find(a=>a.id==editId)||{}).at||Date.now():Date.now()};
+ $('#fSave').disabled=true;$('#fErr').textContent=t.saving;
+ try{if(editId)await dbCol.doc(editId).set(data);else await dbCol.add(data);closeF()}catch(err){$('#fErr').textContent=bad(err)}finally{$('#fSave').disabled=false}});
+$('#grid').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.img){$('#lbi').src=b.dataset.img;$('#lb').hidden=false;return}
+ if(b.dataset.edit){openF(added.find(a=>a.id==b.dataset.edit))}
+ else if(b.dataset.del){const id=b.dataset.del;if(delId!==id){delId=id;grid();return}delId=null;try{await dbCol.doc(id).delete()}catch(err){$('#dbmsg').textContent=bad(err)}grid()}});
+(async()=>{if(!window.claude||!claude.use)return;const db=await claude.use('db');if(!db){$('#dbmsg').textContent=T[L].nodb;return}
+ dbCol=db.collection('bottles');$('#addBtn').hidden=false;const tm=setTimeout(()=>{$('#dbmsg').textContent=T[L].slow},10000);
+ dbCol.onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(tm);$('#dbmsg').textContent=''}added=s.docs.filter(d=>d.exists).map(d=>fromDoc(d.id,d.data()));rebuild();kpis();famRows();grid();shelf()},
+  err=>{clearTimeout(tm);$('#dbmsg').textContent=bad(err)})})();
+$('#bEn').onclick=()=>{L='en';try{localStorage.setItem('cellar-lang',L)}catch(e){}all()};
+$('#bZh').onclick=()=>{L='zh';try{localStorage.setItem('cellar-lang',L)}catch(e){}all()};
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;fam=b.dataset.g;chips();grid()});
+$('#q').addEventListener('input',grid);$('#sort').addEventListener('change',grid);
+$('#copy').onclick=async()=>{const rows=[['Family','Bottle','中文','Details','Qty','Low HK$ each','High HK$ each','Mid HK$ total','Confidence'],...items.map(x=>[G[x.g].en,x.en,x.zh,x.d,x.q,x.lo,x.hi,x.mid*x.q,T.en.conf[x.c]])];
+ try{await navigator.clipboard.writeText(rows.map(r=>r.join('\t')).join('\n'));$('#copied').textContent=T[L].copied}catch(e){$('#copied').textContent=T[L].fail}};
+const shelfObs=new ResizeObserver(shelf);shelfObs.observe($('#shelf'));
+all();
+}
+</script>
+</body>
+</html>
